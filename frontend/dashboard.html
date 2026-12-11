@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Dashboard Portal</title>
+</head>
+<body>
+    <div class="auth-card" style="width: 500px;">
+        <h2 id="dashTitle">Loading Profile...</h2>
+        <div id="apiContent">Verifying authentication status...</div>
+        <br>
+        <button id="logoutBtn" style="background-color: #dc3545;">Sign Out</button>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const role = localStorage.getItem('userRole');
+            if (!role) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('dashTitle').textContent = `${role.toUpperCase()} Workspace`;
+
+            try {
+                // Calls corresponding backend decorators (Step 4 from earlier)
+                const endpoint = role === 'seller' ? '/dashboard/seller/' : '/dashboard/customer/';
+                const data = await makeRequest(endpoint, 'GET');
+                document.getElementById('apiContent').textContent = data.message;
+            } catch (err) {
+                document.getElementById('apiContent').textContent = `Access Denied: ${err.message}`;
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await makeRequest('/logout/', 'POST');
+                localStorage.clear();
+                window.location.href = 'login.html';
+            } catch (err) {
+                alert('Logout failed');
+            }
+        });
+    </script>
+</body>
+</html>
